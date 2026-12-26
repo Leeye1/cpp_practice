@@ -17,30 +17,30 @@ namespace kata::s1_02 {
 // Part A0：先【手算】，再编译。不要修改 InstrHeaderOriginal。
 // -----------------------------------------------------------------------------
 struct InstrHeaderOriginal {
-    bool has_side_effects;
-    std::uint64_t id;
-    std::uint8_t opcode;
-    std::uint32_t num_operands;
-    bool is_terminator;
+    bool has_side_effects; 
+    std::uint64_t id; 
+    std::uint8_t opcode; 
+    std::uint32_t num_operands; 
+    bool is_terminator; 
     std::uint16_t flags;
 };
 
 // TODO(A0): 写出你手算的结果（面试中经常要求白板计算）。
-inline constexpr std::size_t kPredictedSizeofOriginal = 0;
-inline constexpr std::size_t kPredictedOffsetofNumOperands = 0;
-inline constexpr std::size_t kPredictedOffsetofFlags = 0;
+inline constexpr std::size_t kPredictedSizeofOriginal = 32;
+inline constexpr std::size_t kPredictedOffsetofNumOperands = 20;
+inline constexpr std::size_t kPredictedOffsetofFlags = 26;
 
 // -----------------------------------------------------------------------------
 // Part A：IR 指令头。一个大函数里有上百万条指令，每条省 8 字节就是几 MB 的缓存压力。
 // TODO(A): 只通过【调整字段顺序】把 sizeof 降到最小（字段名与类型都不许改）。
 // -----------------------------------------------------------------------------
 struct InstrHeader {
-    bool has_side_effects;
     std::uint64_t id;
-    std::uint8_t opcode;
     std::uint32_t num_operands;
-    bool is_terminator;
     std::uint16_t flags;
+    std::uint8_t opcode;
+    bool has_side_effects;
+    bool is_terminator;
 };
 
 // -----------------------------------------------------------------------------
@@ -52,10 +52,10 @@ struct InstrHeader {
 struct StatelessAllocator {};
 
 struct OperandList {
-    StatelessAllocator alloc;
     std::uint32_t* data = nullptr;
     std::uint32_t size = 0;
     std::uint32_t capacity = 0;
+    [[no_unique_address]] StatelessAllocator alloc;
 };
 
 // -----------------------------------------------------------------------------
@@ -66,7 +66,7 @@ struct OperandList {
 // -----------------------------------------------------------------------------
 inline constexpr std::size_t kCacheLineBytes = 64;
 
-struct LaneCounter {
+struct alignas(kCacheLineBytes) LaneCounter {
     std::uint64_t value = 0;
 };
 
@@ -86,21 +86,22 @@ struct LaneCounter {
 //          （同时修改 make_kernel_args）
 // -----------------------------------------------------------------------------
 struct KernelArgs {
-    std::string debug_name;  // "调试的时候看名字方便"
-    std::uint32_t n;
-    std::uint64_t input_ptr;
-    float scale;
-    std::uint64_t output_ptr;
+    std::uint64_t input_ptr=0;
+    std::uint64_t output_ptr=0;
+    std::uint32_t n=0;
+    float scale=0.0f;
+    std::uint32_t debug_id=0;
+    std::uint32_t reserved =0;
 };
 
 inline KernelArgs make_kernel_args(std::uint64_t input_ptr, std::uint64_t output_ptr,
                                    std::uint32_t n, float scale, std::uint32_t debug_id) {
     KernelArgs args{};
-    args.debug_name = "saxpy_kernel#" + std::to_string(debug_id);
     args.n = n;
     args.input_ptr = input_ptr;
     args.scale = scale;
     args.output_ptr = output_ptr;
+    args.debug_id = debug_id;
     return args;
 }
 
