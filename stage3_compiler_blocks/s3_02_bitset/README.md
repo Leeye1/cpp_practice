@@ -16,6 +16,16 @@ ctest --test-dir build/dev -R '^s3_02_bitset\.' --output-on-failure
 - static check 确认 BitSet 可复制，便于数据流迭代保存旧状态并比较是否收敛。
 - 当前 runtime 没逐项测试并集、交集、尺寸不匹配和范围错误。可以添加 0/63/64/127/128 边界、全零集合和不同 bit-count 操作。
 
+## 结果反馈与完成判据
+
+题面已有主要 BitSet 操作实现且没有 TODO。若初次 CTest 全绿，按当前检查范围完成解释与边界审查，不要为了制造失败破坏实现。
+
+- `bitset_sets_counts_and_differences` 失败时先算出 bit 0、64、129 的 word/offset，再检查差集后的目标 bit。
+- `.static_checks` 失败时检查 BitSet 是否仍可复制，数据流算法需要复制旧状态并比较收敛。
+- 若扩展测试失败，先区分逻辑 bit 数和底层 `uint64_t` word 宽度，再检查边界和尺寸不匹配约定。
+
+完成时现有裁判通过，并能解释跨 word 操作的结果和复杂度。现有裁判只覆盖置位、计数和差集的少量边界，不证明并集/交集或所有非法输入都正确。
+
 ## 面试自测
 
 1. 手算 bit `i` 对应的 word `i/64` 和偏移 `i%64`，解释 `uint64_t{1} << offset` 为什么避免有符号移位问题。

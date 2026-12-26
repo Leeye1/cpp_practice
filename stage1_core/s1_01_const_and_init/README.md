@@ -35,6 +35,19 @@ ctest --test-dir build/dev -R '^s1_01_const_and_init\.' --output-on-failure
 - 两个 `d_symbol_table_*` 用例分别检查 cache miss/hit 计数、插入后旧 miss 不会污染新查找。
 - `static_checks.cpp` 检查构造可用但转换显式、const 查询签名、字段类型和默认零初始化。`compile_fail/` 中三个 probe 分别验证整数不能隐式成为 RegId、RegId 不能参与数值/布尔误用、const 常量池不能写入。CTests 有对应 control 目标，control 必须先编译成功。
 
+## 结果反馈与完成判据
+
+初次运行时，TODO 对应的 runtime 或 static 检查可能失败。三个 compile-fail probe 在题面模式下只要 control 编译成功、probe 编译失败，CTest 就会显示通过，这是预期结果。
+
+- `a_*` 失败时先核对 `RegId` 有效性和 spill 区单位，检查数量与字节数是否在正确单位下计算。
+- `b_*` 失败时检查常量池读取是否只读，以及 const 查询是否误用了可写访问。
+- `c_lane_widths_table` 失败时对照每个 lane 的表项和索引，不要只改表长度。
+- `d_symbol_table_*` 失败时分别追踪 miss/hit 计数与插入后的缓存失效路径。
+- `.static_checks` 失败时先读编译器指出的断言，再看 `exercise.hpp` 中构造、转换、const 和默认成员初始化。
+- compile-fail 的 control 失败表示 probe 不能作证。control 通过而 probe 未通过，表示被禁止的表达式仍可编译。
+
+完成时该题所有 runtime、static、compile-fail 检查通过，且能解释每个 probe 的非法表达式为何被接口拒绝。当前裁判不证明任意 SymbolTable 使用模式都无缓存失效问题。
+
 ## 面试自测
 
 1. 用 2 分钟追踪 `RegId{3}`、`if (id)` 和 `int n = id` 各自是否允许，并指出由哪个 `explicit`/访问器决定。

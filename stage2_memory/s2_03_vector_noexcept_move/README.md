@@ -19,6 +19,17 @@ ctest --test-dir build/dev -R '^s2_03_vector_noexcept_move\.' --output-on-failur
 - static checks 检查容器不可复制且可 noexcept 移动。Sanitizer 覆盖对象生命周期和释放路径。
 - 测试采用 `emplace_back(const T&)` 教学接口，未覆盖 allocator 自定义、完整迭代器接口、扩容溢出和所有异常注入组合。完成后可自行加异常构造失败用例。
 
+## 结果反馈与完成判据
+
+题面没有 TODO 标记，但当前扩容实现仍需按测试检查。常见初始反馈是 `noexcept_move_growth_moves_existing_elements` 通过而 `potentially_throwing_move_uses_copy_fallback` 失败，因为扩容无条件移动了旧元素。
+
+- `noexcept_move_growth_moves_existing_elements` 失败时逐项拆分新元素构造和旧元素搬迁的计数，检查扩容是否对旧元素选择移动。
+- `potentially_throwing_move_uses_copy_fallback` 失败时检查 `grow()` 是否按 `std::move_if_noexcept` 的语义选择拷贝回退。
+- `.static_checks` 失败时核对容器的 copy/move 特殊成员和移动异常保证。
+- Sanitizer 报告时先检查新旧存储中已构造对象的数量、异常清理和释放对齐参数。
+
+完成时两种类型的计数都符合预期，static 检查通过且无 Sanitizer 报告。计数证明本测试路径的构造选择，不代表所有异常注入时刻都具备强异常保证。
+
 ## 面试自测
 
 1. 逐步讲解 raw storage、对象构造、已构造元素计数和析构顺序。为什么对刚分配的内存直接赋值是错误的？

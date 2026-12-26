@@ -29,6 +29,16 @@ ctest --test-dir build/dev -R '^s1_02_layout_and_padding\.' --output-on-failure
 - `d_kernel_args_bytes_match_device_abi` 按指定 offset 读取字段，检查真实字节序列能与 ABI 约定相符。
 - 这些断言与测试绑定目标平台布局。换成 32-bit target 或不同 ABI 时，先确认该题假设，不要把平台差异误判成语言规则。
 
+## 结果反馈与完成判据
+
+题面中的布局 TODO 可能让 `static_checks` 在编译期失败，也可能让运行期布局断言失败。两者都应先按第一条失败定位，不要把 ABI 不同导致的断言与字段重排错误混为一谈。
+
+- `static_checks.cpp` 报错时先看断言所列的 size、alignment 或 offset，再根据成员类型和声明顺序手算 padding。
+- `c_lane_counters_never_share_a_cache_line` 失败时检查成员对齐和数组 stride。只对单个对象地址做对齐不能保证数组元素间距满足要求。
+- `d_kernel_args_bytes_match_device_abi` 失败时逐个核对 `KernelArgs` 字段 offset、类型宽度和实际填充，不要直接改读取偏移来迎合结果。
+
+完成时静态与运行期检查都通过，并能手算目标 ABI 下的布局。测试能验证指定平台的尺寸和字节位置，不能证明其他 ABI 具有相同布局，也不能证明 cache-line 设计确实提升了性能。
+
 ## 面试自测
 
 1. 现场按成员声明顺序手算 `sizeof` 和每个 `offsetof`，把每次 padding 的原因说出来，再说明重排为什么能省空间。

@@ -14,6 +14,17 @@ ctest --test-dir build/dev -R '^m4_uniformity\.' --output-on-failure
 - `live_value_peak_counts_set_bits` 给两组活跃集合，检查峰值为最大 set-bit 数。
 - static check 确认 uniformity source API 返回 `ValueState`。这些测试没有覆盖 CFG、post-dominator、嵌套分支或真实 GPU occupancy。
 
+## 结果反馈与完成判据
+
+题面实现的是显式输入 control 状态的 uniformity helper，没有嵌套 CFG/IPDOM 分析。现有测试通过后，不要把它解释为完整 GPU 控制依赖分析已完成。
+
+- `divergent_thread_source_and_phi_merge` 失败时分别检查源值 uniformity、phi 输入值和 `control_is_divergent` 参数。发散控制下不同常量汇合应为 Divergent。
+- `live_value_peak_counts_set_bits` 失败时逐个数每个活跃集合的 set bits，再取最大值。
+- `.static_checks` 失败时检查 `thread_id()` 返回类型是否仍为 `ValueState`。
+- 若测试通过但你无法解释嵌套分支，画出 post-dominator 关系。该扩展当前未由测试实现或验证。
+
+完成时现有 runtime/static 检查通过，并能区分 Uniformity 与编译期常量、活跃值峰值与真实 occupancy。现有裁判不证明 IPDOM、控制依赖或真实 GPU 资源占用分析。
+
 ## 面试自测
 
 1. 解释 uniform 与 divergent 是“同一 warp/wavefront lane 间值是否相同”的属性，不等同于值是否编译期常量。
