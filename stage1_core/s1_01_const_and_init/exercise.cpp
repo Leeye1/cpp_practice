@@ -12,7 +12,7 @@ std::uint32_t spill_offset(RegId reg, std::uint32_t slot_bytes) {
 std::uint32_t spill_area_end(const std::vector<RegId>& regs, std::uint32_t slot_bytes) {
     std::uint32_t end = 0;
     for (RegId reg : regs) {
-        const std::uint32_t offset = spill_offset(slot_bytes, reg);
+        const std::uint32_t offset = spill_offset(reg, slot_bytes);
         end = std::max(end, offset + slot_bytes);
     }
     return end;
@@ -22,11 +22,11 @@ std::uint32_t spill_area_end(const std::vector<RegId>& regs, std::uint32_t slot_
 std::size_t count_out_of_range(const ConstantPool& pool, std::int64_t lo, std::int64_t hi) {
     std::size_t count = 0;
     for (std::size_t i = 0; i < pool.size(); ++i) {
-        std::int64_t& c = pool.at(i);
+        const std::int64_t& c = pool.at(i);
         if (c < lo || c > hi) {
             ++count;
             // "顺手把越界常量截断，后面的 pass 就不用再处理了"
-            c = std::clamp(c, lo, hi);
+            // c = std::clamp(c, lo, hi);
         }
     }
     return count;
@@ -34,16 +34,19 @@ std::size_t count_out_of_range(const ConstantPool& pool, std::int64_t lo, std::i
 
 // ---------------------------------- Part C ----------------------------------
 std::vector<int> make_lane_widths() {
-    return std::vector<int>{kNumLanes, kLaneWidthBits};
+    return std::vector<int>(kNumLanes, kLaneWidthBits);
 }
 
 // ---------------------------------- Part D ----------------------------------
 int SymbolTable::add(std::string_view name) {
     const int next_id = static_cast<int>(ids_.size());
+    if(ids_.try_emplace(std::string{name},next_id).second){
+        has_cache_ =false;
+    }
     return ids_.try_emplace(std::string{name}, next_id).first->second;
 }
 
-int SymbolTable::lookup(std::string_view name) {
+int SymbolTable::lookup(std::string_view name) const {
     if (has_cache_ && name == last_name_) {
         ++cache_hits_;
         return last_id_;
@@ -55,8 +58,8 @@ int SymbolTable::lookup(std::string_view name) {
     return last_id_;
 }
 
-std::size_t SymbolTable::size() { return ids_.size(); }
+std::size_t SymbolTable::size() const { return ids_.size(); }
 
-std::size_t SymbolTable::cache_hits() { return cache_hits_; }
+std::size_t SymbolTable::cache_hits() const { return cache_hits_; }
 
 }  // namespace kata::s1_01

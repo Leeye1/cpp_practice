@@ -58,7 +58,9 @@ public:
     explicit ConstantPool(std::size_t n) : data_{std::make_unique<std::int64_t[]>(n)}, size_{n} {}
 
     // TODO(B1): 拿着 const ConstantPool& 的人居然能改写常量。
+    std::int64_t& at(std::size_t i) { return data_[i]; }
     const std::int64_t& at(std::size_t i) const { return data_[i]; }
+
 
     std::size_t size() const { return size_; }
 
@@ -69,7 +71,7 @@ private:
 
 // 只读统计：返回落在闭区间 [lo, hi] 之外的常量个数。不得修改常量池。
 // TODO(B2): 调用之后常量池的内容变了。
-std::size_t count_out_of_range(const ConstantPool& pool, std::int64_t lo, std::int64_t hi);
+std::size_t count_out_of_range(const ConstantPool& pool, std::int64_t lo, std::int64_t hi) ;
 
 // -----------------------------------------------------------------------------
 // Part C：初始化陷阱
@@ -79,7 +81,7 @@ inline constexpr int kLaneWidthBits = 32;
 
 // 返回 SIMD 寄存器的 lane 宽度表：kNumLanes 条 lane，每条宽 kLaneWidthBits 位。
 // TODO(C1): 返回的 vector 大小不对。
-constexpr std::vector<int> make_lane_widths();
+std::vector<int> make_lane_widths();
 
 // 单个函数的编译统计。
 // TODO(C2): 写 `InstrStats s;` 之后读取任何字段都是未定义行为。要求默认构造后两个字段均为 0。
@@ -106,10 +108,10 @@ public:
 
 private:
     std::map<std::string, int, std::less<>> ids_;  // std::less<> 支持用 string_view 直接查找
-    std::string last_name_;
-    int last_id_ = -1;
-    bool has_cache_ = false;
-    std::size_t cache_hits_ = 0;
+    mutable std::string last_name_;
+    mutable int last_id_ = -1;
+    mutable bool has_cache_ = false;
+    mutable std::size_t cache_hits_ = 0;
 };
 
 }  // namespace kata::s1_01
