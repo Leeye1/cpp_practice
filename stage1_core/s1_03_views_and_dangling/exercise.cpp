@@ -2,18 +2,20 @@
 
 #include <cctype>
 #include <numeric>
+#include <string_view>
+#include <stdexcept>
 
 namespace kata::s1_03 {
 
 // ---------------------------------- Part A ----------------------------------
-std::size_t count_lines_with_prefix(const std::string& text, const std::string& prefix) {
+std::size_t count_lines_with_prefix(std::string_view text, std::string_view prefix) {
     std::size_t count = 0;
     std::size_t pos = 0;
     while (pos < text.size()) {
         std::size_t end = text.find('\n', pos);
         if (end == std::string::npos) end = text.size();
 
-        const std::string line = text.substr(pos, end - pos);
+        std::string_view line = std::string_view{text}.substr(pos, end - pos);
         const std::size_t first = line.find_first_not_of(" \t");
         if (first != std::string::npos && line.compare(first, prefix.size(), prefix) == 0) {
             ++count;
@@ -41,8 +43,8 @@ std::string_view trim(std::string_view s) {
 
 }  // namespace
 
-std::string_view canonical_opcode(std::string_view raw) {
-    return trim(to_lower(raw));
+std::string canonical_opcode(std::string_view raw) {
+    return std::string{trim(to_lower(raw))};
 }
 
 // ---------------------------------- Part C ----------------------------------
@@ -62,6 +64,11 @@ std::size_t StringInterner::size() const { return pool_.size(); }
 // ---------------------------------- Part D ----------------------------------
 std::span<const std::uint32_t> window(std::span<const std::uint32_t> regs, std::size_t start,
                                       std::size_t len) {
+    if(start > regs.size() ){
+        return {};
+    } else if(len > regs.size() - start){
+        return regs.subspan(start, regs.size() - start);
+    }
     return regs.subspan(start, len);
 }
 

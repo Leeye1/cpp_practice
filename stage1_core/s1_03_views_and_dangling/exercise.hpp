@@ -13,7 +13,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
-#include <vector>
+#include <deque>
 
 namespace kata::s1_03 {
 
@@ -23,14 +23,14 @@ namespace kata::s1_03 {
 //   调用方经常直接传字符串字面量或别的 buffer 里的一段文本。
 // TODO(A): 测试要求整个调用过程【零次】堆分配。
 // -----------------------------------------------------------------------------
-std::size_t count_lines_with_prefix(const std::string& text, const std::string& prefix);
+std::size_t count_lines_with_prefix(std::string_view  text, std::string_view  prefix);
 
 // -----------------------------------------------------------------------------
 // Part B：返回值的生命周期
 //   规范化一个 opcode：去掉首尾空白，并转成小写。例如 "  V_ADD_F32  " -> "v_add_f32"
 // TODO(B): ASan 报 heap-use-after-free / stack-use-after-return。
 // -----------------------------------------------------------------------------
-std::string_view canonical_opcode(std::string_view raw);
+std::string canonical_opcode(std::string_view raw);
 
 // -----------------------------------------------------------------------------
 // Part C：字符串驻留（interning）
@@ -45,7 +45,7 @@ public:
     std::size_t size() const;
 
 private:
-    std::vector<std::string> pool_;
+    std::deque<std::string> pool_;
     std::unordered_map<std::string_view, std::uint32_t> index_;  // key 指向 pool_ 中的字符
 };
 
