@@ -28,13 +28,13 @@ public:
     constexpr RegId() = default;  // 默认构造 = 无效寄存器
 
     // TODO(A1): 任何 uint32_t（以及能隐式变成它的东西）都能悄悄变成 RegId。
-    constexpr RegId(std::uint32_t id) : id_{id} {}
+    explicit constexpr RegId(std::uint32_t id) : id_{id} {}
 
     // TODO(A2): 本意只是支持 `if (reg)`，但现在 `reg + 1`、`int n = reg;` 也都能编译。
-    constexpr operator bool() const { return id_ != kInvalid; }
+    explicit constexpr operator bool() const { return this->id_ != kInvalid; }
 
     // TODO(A3): 纯查询，却无法在 const RegId / constexpr RegId 上调用。
-    constexpr std::uint32_t value() { return id_; }
+    constexpr std::uint32_t value() const { return id_; }
 
     friend constexpr bool operator==(RegId, RegId) = default;
 
@@ -58,7 +58,7 @@ public:
     explicit ConstantPool(std::size_t n) : data_{std::make_unique<std::int64_t[]>(n)}, size_{n} {}
 
     // TODO(B1): 拿着 const ConstantPool& 的人居然能改写常量。
-    std::int64_t& at(std::size_t i) const { return data_[i]; }
+    const std::int64_t& at(std::size_t i) const { return data_[i]; }
 
     std::size_t size() const { return size_; }
 
@@ -79,13 +79,13 @@ inline constexpr int kLaneWidthBits = 32;
 
 // 返回 SIMD 寄存器的 lane 宽度表：kNumLanes 条 lane，每条宽 kLaneWidthBits 位。
 // TODO(C1): 返回的 vector 大小不对。
-std::vector<int> make_lane_widths();
+constexpr std::vector<int> make_lane_widths();
 
 // 单个函数的编译统计。
 // TODO(C2): 写 `InstrStats s;` 之后读取任何字段都是未定义行为。要求默认构造后两个字段均为 0。
 struct InstrStats {
-    std::uint32_t num_instrs;
-    std::uint32_t num_spills;
+    std::uint32_t num_instrs{};
+    std::uint32_t num_spills{};
 };
 
 // -----------------------------------------------------------------------------
@@ -100,9 +100,9 @@ public:
     // 实现会缓存"最近一次查询"的结果；cache_hits() 返回缓存命中次数。
     // TODO(D1): 下面三个纯查询函数都无法通过 const SymbolTable& 调用。
     // TODO(D2): 缓存有时会返回过期结果。
-    int lookup(std::string_view name);
-    std::size_t size();
-    std::size_t cache_hits();
+    int lookup (std::string_view name) const;
+    std::size_t size  () const;
+    std::size_t cache_hits () const;
 
 private:
     std::map<std::string, int, std::less<>> ids_;  // std::less<> 支持用 string_view 直接查找
