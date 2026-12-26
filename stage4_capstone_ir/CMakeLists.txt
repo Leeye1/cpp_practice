@@ -1,0 +1,4 @@
+add_subdirectory(m1_ir_cfg)
+add_subdirectory(m2_local_optimization)
+add_subdirectory(m3_dataflow)
+add_subdirectory(m4_uniformity)

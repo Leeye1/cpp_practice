@@ -1,0 +1,6 @@
+# Stage 1：核心语义与对象模型（按顺序完成）
+add_subdirectory(s1_01_const_and_init)
+add_subdirectory(s1_02_layout_and_padding)
+add_subdirectory(s1_03_views_and_dangling)
+add_subdirectory(s1_04_raii_and_rule_of_five)
+add_subdirectory(s1_05_slicing_and_virtual)

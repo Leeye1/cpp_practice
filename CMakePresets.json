@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "cmakeMinimumRequired": { "major": 3, "minor": 20, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "dev",
+      "displayName": "Exercises (GCC/Clang + ASan + UBSan)",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/dev",
+      "cacheVariables": { "KATAS_USE_SOLUTIONS": "OFF" }
+    },
+    {
+      "name": "solutions",
+      "displayName": "Reference solutions against the same judges",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/solutions",
+      "cacheVariables": { "KATAS_USE_SOLUTIONS": "ON" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "dev", "configurePreset": "dev" },
+    { "name": "solutions", "configurePreset": "solutions" }
+  ],
+  "testPresets": [
+    {
+      "name": "dev",
+      "configurePreset": "dev",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "solutions",
+      "configurePreset": "solutions",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}

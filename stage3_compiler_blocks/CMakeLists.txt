@@ -1,0 +1,4 @@
+add_subdirectory(s3_01_arena_allocator)
+add_subdirectory(s3_02_bitset)
+add_subdirectory(s3_03_tagged_vs_virtual)
+add_subdirectory(s3_04_flat_id_graph)
