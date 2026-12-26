@@ -18,6 +18,18 @@ ctest --test-dir build/dev -R '^m2_local_optimization\.' --output-on-failure
 - `dead_code_elimination_preserves_values_used_in_successor_blocks` 确认块间使用的 SSA 定义不会被误删。
 - static check 检查解释器结果类型。固定样例是有限差分裁判，不构成所有程序语义等价证明，也未覆盖副作用指令。
 
+## 结果反馈与完成判据
+
+当前测试覆盖局部优化的主要路径，但 `exercise.cpp` 仍留有乘法常量折叠 TODO。现有固定样例可能全部通过而 TODO 仍未完成。完成题目必须处理 TODO，并按原 opcode 和输入构造一个乘法常量折叠的手工验证，不要因现有用例变绿就跳过它。
+
+- `local_optimization_preserves_interpreted_output` 失败时先对照优化前后解释器输出，再定位是哪条改写改变了返回值。
+- `branch_execution_matches_reference_result` 失败时追踪 `br` 条件值、目标 label 和解释器当前 BlockId。
+- `value_numbering_reuses_repeated_expression` 失败时检查 LVN key 是否包含 opcode/规范化操作数，以及别名替换是否传到返回值。
+- `dead_code_elimination_preserves_values_used_in_successor_blocks` 失败时追踪跨块 use-def 关系，避免删除仍被后继块使用的定义。
+- `.static_checks` 失败时先看解释器签名是否仍返回 `std::string`。
+
+完成时消除明确 TODO，所有现有 runtime/static 检查通过，固定样例优化前后输出相同，并能解释差分测试没有证明一般程序等价。
+
 ## 面试自测
 
 1. 解释 DCE 的 use-def/活跃性依据，并说明跨块使用为何要求函数级 use 关系或数据流，而不能只看本块。

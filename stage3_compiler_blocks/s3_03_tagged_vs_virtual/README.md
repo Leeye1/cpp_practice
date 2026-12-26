@@ -14,6 +14,16 @@ ctest --test-dir build/dev -R '^s3_03_tagged_vs_virtual\.' --output-on-failure
 - static check 确认基类为多态类型。该检查没有直接测分发延迟，单次 `sizeof` 也不等价于整体内存成本。
 - 自行扩展时可统计节点数组、指针/堆分配和访问次数，再用相同操作序列比较，避免用不公平的单节点数据推断性能。
 
+## 结果反馈与完成判据
+
+题面已实现两种分发方式，没有待修复 TODO。现有测试全绿时，按同一输入检查两种表示的语义，再讨论测试没有测量的性能因素。
+
+- `both_dispatch_models_compute_same_small_operation` 失败时分别跟踪 virtual `VAdd` 和 variant `Add` 的操作数与分发入口。
+- `.static_checks` 失败时检查 virtual 基类声明，确认测试中的继承路径仍是多态类型。
+- 如果只观察到 `sizeof` 值，不要据此宣布某种设计更快。需要比较完整节点存储、分配次数和等价访问负载。
+
+完成时 runtime/static 检查通过，并能说明结果等价不等于性能等价。当前测试不覆盖分发延迟或真实工作负载性能。
+
 ## 面试自测
 
 1. 画出 virtual 节点的对象、vptr、vtable 和派生数据布局，说明调用点通常需要哪些信息。

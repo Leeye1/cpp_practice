@@ -29,6 +29,17 @@ ctest --test-dir build/dev -R '^s1_05_slicing_and_virtual\.' --output-on-failure
 - `polymorphic_deletion_releases_derived_members` 用活动资源计数确认派生资源分配后，经基类 owner 删除时正确释放。
 - static check 强制基类有 virtual destructor。Sanitizer/LeakSanitizer 可能报告缺失虚析构导致的类型不匹配或资源泄漏。该问题属于题目故意保留的 UB，运行期结果依编译器而异。
 
+## 结果反馈与完成判据
+
+初次运行可能在静态检查中直接指出基类缺少虚析构，也可能先看到动态分发或资源计数不符。删除多态对象时的 UB 表现与 Sanitizer 报告会因工具链而异，不要以“某次没报错”判定安全。
+
+- `dispatch_preserves_the_dynamic_instruction_type` 失败时检查接口是否按基类引用/指针调用，以及派生函数是否正确 `override`。
+- `construction_and_destruction_do_not_dispatch_to_derived_overrides` 失败时先核对题面记录值，再按构造/析构阶段的动态类型规则推演。
+- `polymorphic_deletion_releases_derived_members` 失败时检查基类销毁契约和派生资源的 RAII 路径。
+- `.static_checks` 失败时查看 `std::has_virtual_destructor_v` 断言所指的基类。
+
+完成时所有静态和 runtime 检查通过，派生资源活动计数回到零，并且没有 Sanitizer 报告。动态类型检查不证明所有多态接口都适合经基类指针删除。
+
 ## 面试自测
 
 1. 给出按 `Base` 值传递 `Derived` 时对象切片的状态图，再说明引用和指针参数如何保留动态类型。

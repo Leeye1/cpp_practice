@@ -31,6 +31,17 @@ ctest --test-dir build/dev -R '^s1_03_views_and_dangling\.' --output-on-failure
 - 两个 `d_*` 用例检查 clamp 后的 span 窗口边界、求和结果，以及数组/原始连续存储都可作为输入。
 - 错误的悬垂和边界访问由 Sanitizer 或断言暴露。Sanitizer 未报错本身不等于生命周期正确，仍需证明 owner 的存活期覆盖 view 使用期。
 
+## 结果反馈与完成判据
+
+本题初次运行可能同时出现分配次数不符、runtime 断言和 Sanitizer 报告。一次 sanitizer 报告就可能中止该测试程序，先处理最早的内存错误，再重跑看后续结果。
+
+- `a_count_lines_with_prefix_allocates_nothing` 失败时检查扫描循环内的临时字符串、容器扩容和隐式拥有型转换。
+- `b_canonical_opcode_result_outlives_the_call` 失败或报告 use-after-scope 时，检查返回 view 的底层字符串由谁拥有以及 owner 的销毁时间。
+- `c_interner_*` 失败时分别检查字符串数据是否在增长时搬迁，以及旧 miss/重复插入是否影响 ID 与 view 稳定性。
+- `d_*` 失败时检查 span 长度是否在构造前 clamp，且求和是否只访问窗口内元素。
+
+完成时所有用例通过、分配计数符合要求且没有 Sanitizer 报告。通过只能说明固定输入覆盖路径正常，仍需自行证明 owner 生命周期和 view 使用范围匹配。
+
 ## 面试自测
 
 1. 画出 `string_view`/`span` 与底层 owner 的生命周期时间线，指出哪一条返回路径会悬垂。

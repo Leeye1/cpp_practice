@@ -16,6 +16,16 @@ ctest --test-dir build/dev -R '^m1_ir_cfg\.' --output-on-failure
 - static check 确认 Function 可移动，便于解析结果返回和容器重排。
 - 测试没有验证完整语法错误诊断、重复标签、缺失终结指令、phi 或 Bril JSON。输入语法和支持范围以本 README 为准。
 
+## 结果反馈与完成判据
+
+题面已包含解析、CFG 构建、不可达块清理和 DOT 导出实现。若首次运行全绿，先验证测试输入对应的块和边，再检查 README 明确列出的未支持情况，不需要强行改动解析器。
+
+- `parser_builds_cfg_drops_unreachable_and_exports_dot` 失败时依次检查 label 到 BlockId 的解析、terminator 目标、前驱/后继构建、从入口可达性和 DOT 边名。
+- `.static_checks` 失败时检查 `Function` 的值语义和移动构造声明。
+- 如果只检查块数通过但 DOT 断言失败，逐条打印/阅读 CFG 边，确认删除后前驱和后继已重建。
+
+完成时现有 runtime/static 检查通过，并能手算输入中入口、dead 和 exit 的控制流关系。该检查不证明完整语法诊断或 phi/Bril 支持。
+
 ## 面试自测
 
 1. 不看实现，写出文本行到 Instruction 的解析流程。说明 label 到 BlockId 映射为什么适合分两遍建立。
