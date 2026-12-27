@@ -18,7 +18,7 @@ public:
 
 private:
     kata::TrackedFor<Tag> marker_;
-    std::shared_ptr<Node> partner_;
+    std::weak_ptr<Node> partner_;
 };
 
 }  // namespace kata::s2_02

@@ -12,7 +12,7 @@ void Node<Tag>::connect(const std::shared_ptr<Node>& other) {
 
 template <class Tag>
 bool Node<Tag>::has_live_partner() const {
-    return partner_ != nullptr;
+    return !partner_.expired();
 }
 
 template <class Tag>
