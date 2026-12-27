@@ -10,7 +10,7 @@ class Instruction {
 public:
     explicit Instruction(int base_opcode);
     // TODO：多态基类的析构函数需要满足正确的动态销毁语义。
-    ~Instruction();
+    virtual ~Instruction();
 
     virtual int opcode() const;
     [[nodiscard]] int dispatch_seen_in_constructor() const noexcept;
@@ -37,6 +37,6 @@ private:
 };
 
 // TODO：改用不会切片的参数形式，同时保留动态分发。
-int dispatch_opcode(Instruction instruction);
+int dispatch_opcode(const Instruction& instruction);
 
 }  // namespace kata::s1_05

@@ -24,6 +24,6 @@ int AddInstruction::opcode() const { return derived_opcode_; }
 
 int AddInstruction::active_scratch_allocations() noexcept { return active_scratch_allocations_; }
 
-int dispatch_opcode(Instruction instruction) { return instruction.opcode(); }
+int dispatch_opcode(const Instruction& instruction) { return instruction.opcode(); }
 
 }  // namespace kata::s1_05
