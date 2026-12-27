@@ -12,15 +12,27 @@ public:
     explicit UniquePtr(T* ptr) noexcept : ptr_{ptr} {}
 
     // TODO：当前浅拷贝破坏了独占所有权。
-    UniquePtr(const UniquePtr& other) noexcept : ptr_{other.ptr_} {}
+    UniquePtr(const UniquePtr& other) noexcept : ptr_{other.ptr_} {
+        other.ptr_ = nullptr;
+    }
     UniquePtr& operator=(const UniquePtr& other) noexcept {
+        if(this == &other) return *this;
+
+        delete ptr_;
         ptr_ = other.ptr_;
+        other.ptr_ = nullptr;
         return *this;
     }
 
-    UniquePtr(UniquePtr&& other) noexcept : ptr_{other.ptr_} {}
+    UniquePtr(UniquePtr&& other) noexcept : ptr_{other.ptr_} {
+        other.ptr_ = nullptr;
+    }
     UniquePtr& operator=(UniquePtr&& other) noexcept {
+        if(this == &other) return *this;
+
+        delete ptr_;
         ptr_ = other.ptr_;
+        other.ptr_ = nullptr;
         return *this;
     }
 
